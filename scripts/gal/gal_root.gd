@@ -1,25 +1,120 @@
 extends Control
 
 const START_SCENARIO_PATH := "res://data/gal/scenarios/prologue.json"
+const GalText = preload("res://scripts/gal/gal_text.gd")
+
+signal save_load_requested
+signal settings_requested
 
 @onready var _scenario_runner = $Controllers/ScenarioRunner
 @onready var _presentation_director = $Controllers/PresentationDirector
 @onready var _ui_controller = $Controllers/UiController
 @onready var _save_manager = $Controllers/SaveManager
 
+var _initialized := false
+var _story_active := false
+var _story_started := false
+
 
 func _ready() -> void:
+	_initialize_runtime()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_RESIZED and _initialized:
+		_ui_controller.update_layout(get_viewport().get_visible_rect().size)
+
+
+func start_new_game() -> void:
+	_initialize_runtime()
+	_story_started = true
+	set_story_active(true)
+	_ui_controller.close_backlog()
+	_ui_controller.hide_choices()
+	_ui_controller.show_notification(GalText.notification_ready())
+	_ui_controller.refresh_save_slots("save", _save_manager.list_slots())
+	await _scenario_runner.start_scenario(START_SCENARIO_PATH)
+
+
+func has_active_story() -> bool:
+	return _story_started
+
+
+func set_story_active(active: bool) -> void:
+	_story_active = active
+	_scenario_runner.set_runtime_active(active)
+	_ui_controller.set_runtime_active(active)
+
+
+func has_any_saves() -> bool:
+	return _save_manager.has_any_slots()
+
+
+func list_slots() -> Array:
+	return _save_manager.list_slots()
+
+
+func get_continue_snapshot() -> Dictionary:
+	return _save_manager.get_continue_slot_data(int(GalSession.save_meta.get("last_slot", 0)))
+
+
+func save_to_slot(slot: int) -> bool:
+	if not _story_started:
+		return false
+	var snapshot: Dictionary = _scenario_runner.build_save_snapshot()
+	snapshot["save_meta"] = {
+		"last_slot": slot,
+	}
+	var payload: Dictionary = _save_manager.save_slot(slot, snapshot)
+	if payload.is_empty():
+		return false
+	GalSession.save_meta["last_slot"] = slot
+	_ui_controller.refresh_save_slots("save", _save_manager.list_slots())
+	_ui_controller.show_notification(GalText.save_success(slot))
+	return true
+
+
+func load_from_slot(slot: int) -> bool:
+	var snapshot: Dictionary = _save_manager.load_slot(slot)
+	if snapshot.is_empty():
+		_ui_controller.show_notification(GalText.slot_empty(slot))
+		return false
+	await load_snapshot(snapshot)
+	_ui_controller.show_notification(GalText.load_success(slot))
+	return true
+
+
+func load_snapshot(snapshot: Dictionary) -> void:
+	if snapshot.is_empty():
+		return
+	_initialize_runtime()
+	_story_started = true
+	set_story_active(true)
+	GalSession.apply_snapshot(snapshot)
+	_ui_controller.refresh_save_slots("save", _save_manager.list_slots())
+	_ui_controller.close_backlog()
+	_ui_controller.hide_choices()
+	await _scenario_runner.restore_snapshot(snapshot)
+
+
+func _initialize_runtime() -> void:
+	if _initialized:
+		return
 	_presentation_director.setup()
 	_save_manager.setup()
 	_ui_controller.setup(GalSession)
 	_scenario_runner.setup(GalSession, _ui_controller, _presentation_director)
 	_connect_signals()
 	_ui_controller.refresh_save_slots("save", _save_manager.list_slots())
-	_ui_controller.set_help_text("Advance: Enter / Space / Left Click   Backlog: Tab   Menu: Esc   Auto: A   Skip: S")
-	await _scenario_runner.start_scenario(START_SCENARIO_PATH)
+	_ui_controller.set_help_text(GalText.help_text())
+	_ui_controller.update_layout(get_viewport().get_visible_rect().size)
+	set_story_active(false)
+	_initialized = true
 
 
 func _input(event: InputEvent) -> void:
+	if not _story_active or not visible:
+		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		if _ui_controller.should_block_pointer_advance():
 			return
@@ -29,6 +124,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not _story_active or not visible:
+		return
 	if not (event is InputEventKey) or not event.pressed or event.echo:
 		return
 
@@ -38,7 +135,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_TAB:
 			_ui_controller.toggle_backlog()
 		KEY_ESCAPE:
-			_ui_controller.toggle_system_menu()
+			_on_settings_requested()
 		KEY_A:
 			_on_auto_toggle_requested()
 		KEY_S:
@@ -52,6 +149,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _connect_signals() -> void:
 	_ui_controller.advance_requested.connect(_on_advance_requested)
 	_ui_controller.choice_selected.connect(_on_choice_selected)
+	_ui_controller.save_load_page_requested.connect(_on_save_load_requested)
 	_ui_controller.save_requested.connect(_on_save_requested)
 	_ui_controller.load_requested.connect(_on_load_requested)
 	_ui_controller.auto_toggle_requested.connect(_on_auto_toggle_requested)
@@ -70,44 +168,28 @@ func _on_choice_selected(target: String) -> void:
 
 
 func _on_save_requested(slot: int) -> void:
-	var snapshot: Dictionary = _scenario_runner.build_save_snapshot()
-	snapshot["save_meta"] = {
-		"last_slot": slot,
-	}
-	_save_manager.save_slot(slot, snapshot)
-	GalSession.save_meta["last_slot"] = slot
-	_ui_controller.refresh_save_slots("save", _save_manager.list_slots())
-	_ui_controller.show_notification("Saved to slot %d." % slot)
+	save_to_slot(slot)
 
 
 func _on_load_requested(slot: int) -> void:
-	var snapshot: Dictionary = _save_manager.load_slot(slot)
-	if snapshot.is_empty():
-		_ui_controller.show_notification("Slot %d is empty." % slot)
-		return
-
-	GalSession.apply_snapshot(snapshot)
-	_ui_controller.refresh_save_slots("load", _save_manager.list_slots())
-	_ui_controller.show_notification("Loaded slot %d." % slot)
-	_ui_controller.close_system_menu()
-	await _scenario_runner.restore_snapshot(snapshot)
+	await load_from_slot(slot)
 
 
 func _on_auto_toggle_requested() -> void:
 	var next_value := not bool(GalSession.preferences.get("auto_mode", false))
 	GalSession.set_preference("auto_mode", next_value)
-	_ui_controller.show_notification("Auto %s." % ("enabled" if next_value else "disabled"))
+	_ui_controller.show_notification(GalText.auto_status(next_value))
 
 
 func _on_skip_toggle_requested() -> void:
 	var next_value := not bool(GalSession.preferences.get("skip_mode", false))
 	GalSession.set_preference("skip_mode", next_value)
-	_ui_controller.show_notification("Skip %s." % ("enabled" if next_value else "disabled"))
+	_ui_controller.show_notification(GalText.skip_status(next_value))
 
 
 func _on_text_speed_selected(value: float) -> void:
 	GalSession.set_text_speed(value)
-	_ui_controller.show_notification("Text speed set to %.3fs." % value)
+	_ui_controller.show_notification(GalText.text_speed_status(value))
 
 
 func _on_dialogue_line_revealed(speaker: String, text: String) -> void:
@@ -115,4 +197,12 @@ func _on_dialogue_line_revealed(speaker: String, text: String) -> void:
 
 
 func _on_scenario_finished() -> void:
-	_ui_controller.show_notification("End of starter scenario. Open the menu to save/load or replay by restarting.")
+	_ui_controller.show_notification(GalText.story_finished())
+
+
+func _on_save_load_requested() -> void:
+	emit_signal("save_load_requested")
+
+
+func _on_settings_requested() -> void:
+	emit_signal("settings_requested")

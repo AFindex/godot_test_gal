@@ -4,6 +4,7 @@ signal preferences_changed(preferences: Dictionary)
 signal backlog_changed(entries: Array)
 signal variables_changed(variables: Dictionary)
 
+const PREFERENCES_PATH := "user://gal_preferences.json"
 const DEFAULT_PREFERENCES := {
 	"auto_mode": false,
 	"skip_mode": false,
@@ -19,6 +20,7 @@ var save_meta: Dictionary = {
 
 
 func _ready() -> void:
+	_load_preferences()
 	emit_signal("preferences_changed", preferences.duplicate(true))
 	emit_signal("backlog_changed", backlog.duplicate(true))
 	emit_signal("variables_changed", story_variables.duplicate(true))
@@ -65,11 +67,13 @@ func set_preference(name: String, value: Variant) -> void:
 		preferences["skip_mode"] = false
 	if name == "skip_mode" and bool(value):
 		preferences["auto_mode"] = false
+	_save_preferences()
 	emit_signal("preferences_changed", preferences.duplicate(true))
 
 
 func set_text_speed(value: float) -> void:
 	preferences["text_speed"] = clampf(value, 0.005, 0.08)
+	_save_preferences()
 	emit_signal("preferences_changed", preferences.duplicate(true))
 
 
@@ -90,7 +94,6 @@ func export_state() -> Dictionary:
 	return {
 		"variables": story_variables.duplicate(true),
 		"backlog": backlog.duplicate(true),
-		"preferences": preferences.duplicate(true),
 		"save_meta": save_meta.duplicate(true),
 	}
 
@@ -98,10 +101,48 @@ func export_state() -> Dictionary:
 func apply_snapshot(snapshot: Dictionary) -> void:
 	story_variables = Dictionary(snapshot.get("variables", {})).duplicate(true)
 	backlog = Array(snapshot.get("backlog", [])).duplicate(true)
-	var restored_preferences := DEFAULT_PREFERENCES.duplicate(true)
-	restored_preferences.merge(Dictionary(snapshot.get("preferences", {})), true)
-	preferences = restored_preferences
 	save_meta = Dictionary(snapshot.get("save_meta", {"last_slot": 0})).duplicate(true)
 	emit_signal("variables_changed", story_variables.duplicate(true))
 	emit_signal("backlog_changed", backlog.duplicate(true))
 	emit_signal("preferences_changed", preferences.duplicate(true))
+
+
+func apply_preferences_from_settings(settings: Dictionary) -> void:
+	var merged_preferences := DEFAULT_PREFERENCES.duplicate(true)
+	merged_preferences.merge(Dictionary(settings), true)
+	preferences = merged_preferences
+	if bool(preferences.get("auto_mode", false)):
+		preferences["skip_mode"] = false
+	if bool(preferences.get("skip_mode", false)):
+		preferences["auto_mode"] = false
+	_save_preferences()
+	emit_signal("preferences_changed", preferences.duplicate(true))
+
+
+func _load_preferences() -> void:
+	if not FileAccess.file_exists(PREFERENCES_PATH):
+		preferences = DEFAULT_PREFERENCES.duplicate(true)
+		return
+
+	var file := FileAccess.open(PREFERENCES_PATH, FileAccess.READ)
+	if file == null:
+		preferences = DEFAULT_PREFERENCES.duplicate(true)
+		return
+
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	var merged_preferences := DEFAULT_PREFERENCES.duplicate(true)
+	if typeof(parsed) == TYPE_DICTIONARY:
+		merged_preferences.merge(Dictionary(parsed), true)
+	if bool(merged_preferences.get("auto_mode", false)):
+		merged_preferences["skip_mode"] = false
+	if bool(merged_preferences.get("skip_mode", false)):
+		merged_preferences["auto_mode"] = false
+	preferences = merged_preferences
+
+
+func _save_preferences() -> void:
+	var file := FileAccess.open(PREFERENCES_PATH, FileAccess.WRITE)
+	if file == null:
+		push_warning("Unable to write preferences file: %s" % PREFERENCES_PATH)
+		return
+	file.store_string(JSON.stringify(preferences, "\t"))

@@ -188,19 +188,19 @@ theme_override_constants/separation = 10
 
 [node name="AutoButton" type="Button" parent="UiLayer/HudRoot/TopBar"]
 custom_minimum_size = Vector2(100, 42)
-text = "Auto OFF"
+text = "自动：关"
 
 [node name="SkipButton" type="Button" parent="UiLayer/HudRoot/TopBar"]
 custom_minimum_size = Vector2(100, 42)
-text = "Skip OFF"
+text = "跳过：关"
 
 [node name="BacklogButton" type="Button" parent="UiLayer/HudRoot/TopBar"]
 custom_minimum_size = Vector2(110, 42)
-text = "Backlog"
+text = "回顾"
 
 [node name="MenuButton" type="Button" parent="UiLayer/HudRoot/TopBar"]
 custom_minimum_size = Vector2(90, 42)
-text = "Menu"
+text = "存读"
 
 [node name="NotificationLabel" type="Label" parent="UiLayer/HudRoot"]
 layout_mode = 1
@@ -213,7 +213,7 @@ offset_right = 320.0
 offset_bottom = 38.0
 horizontal_alignment = 1
 theme_override_colors/font_color = Color(0.95, 0.97, 1, 0.96)
-text = "Demo framework ready."
+text = "中文演示框架已准备完成。"
 
 [node name="DialoguePanel" type="PanelContainer" parent="UiLayer/HudRoot"]
 layout_mode = 1
@@ -239,7 +239,7 @@ theme_override_constants/separation = 10
 [node name="SpeakerLabel" type="Label" parent="UiLayer/HudRoot/DialoguePanel/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.941176, 0.905882, 0.705882, 1)
-text = "Narration"
+text = "旁白"
 
 [node name="DialogueText" type="RichTextLabel" parent="UiLayer/HudRoot/DialoguePanel/Margin/VBox"]
 layout_mode = 2
@@ -255,7 +255,7 @@ script = ExtResource("6_typewriter")
 [node name="HintLabel" type="Label" parent="UiLayer/HudRoot/DialoguePanel/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.690196, 0.772549, 0.905882, 1)
-text = "Advance: Enter / Space / Left Click   Backlog: Tab   Menu: Esc   Auto: A   Skip: S"
+text = "继续：Enter / Space / 左键   回顾：Tab   设置：Esc   存读：菜单按钮   自动：A   跳过：S"
 
 [node name="ChoicePanel" type="PanelContainer" parent="UiLayer/HudRoot"]
 visible = false
@@ -284,7 +284,7 @@ theme_override_constants/separation = 14
 layout_mode = 2
 horizontal_alignment = 1
 theme_override_colors/font_color = Color(0.941176, 0.905882, 0.705882, 1)
-text = "Choose a reply"
+text = "请选择接下来的回应"
 
 [node name="ChoiceButtons" type="VBoxContainer" parent="UiLayer/HudRoot/ChoicePanel/Margin/VBox"]
 layout_mode = 2
@@ -334,7 +334,7 @@ theme_override_constants/separation = 12
 layout_mode = 2
 horizontal_alignment = 1
 theme_override_colors/font_color = Color(0.941176, 0.905882, 0.705882, 1)
-text = "Backlog"
+text = "对话回顾"
 
 [node name="BacklogText" type="RichTextLabel" parent="UiLayer/HudRoot/BacklogPanel/Margin/VBox"]
 layout_mode = 2
@@ -348,7 +348,7 @@ text = ""
 
 [node name="CloseBacklogButton" type="Button" parent="UiLayer/HudRoot/BacklogPanel/Margin/VBox"]
 layout_mode = 2
-text = "Close Backlog"
+text = "关闭回顾"
 
 [node name="SystemPanel" type="PanelContainer" parent="UiLayer/HudRoot"]
 visible = false
@@ -377,7 +377,7 @@ theme_override_constants/separation = 12
 layout_mode = 2
 horizontal_alignment = 1
 theme_override_colors/font_color = Color(0.941176, 0.905882, 0.705882, 1)
-text = "System"
+text = "存档 / 读档"
 
 [node name="SystemButtons" type="HBoxContainer" parent="UiLayer/HudRoot/SystemPanel/Margin/VBox"]
 layout_mode = 2
@@ -386,15 +386,15 @@ alignment = 1
 
 [node name="SaveModeButton" type="Button" parent="UiLayer/HudRoot/SystemPanel/Margin/VBox/SystemButtons"]
 custom_minimum_size = Vector2(96, 38)
-text = "Save"
+text = "存档模式"
 
 [node name="LoadModeButton" type="Button" parent="UiLayer/HudRoot/SystemPanel/Margin/VBox/SystemButtons"]
 custom_minimum_size = Vector2(96, 38)
-text = "Load"
+text = "读档模式"
 
 [node name="CloseSystemButton" type="Button" parent="UiLayer/HudRoot/SystemPanel/Margin/VBox/SystemButtons"]
 custom_minimum_size = Vector2(96, 38)
-text = "Close"
+text = "关闭"
 
 [node name="SpeedRow" type="HBoxContainer" parent="UiLayer/HudRoot/SystemPanel/Margin/VBox"]
 layout_mode = 2
@@ -403,20 +403,20 @@ alignment = 1
 
 [node name="SlowButton" type="Button" parent="UiLayer/HudRoot/SystemPanel/Margin/VBox/SpeedRow"]
 custom_minimum_size = Vector2(96, 38)
-text = "Slow"
+text = "慢速"
 
 [node name="NormalButton" type="Button" parent="UiLayer/HudRoot/SystemPanel/Margin/VBox/SpeedRow"]
 custom_minimum_size = Vector2(96, 38)
-text = "Normal"
+text = "标准"
 
 [node name="FastButton" type="Button" parent="UiLayer/HudRoot/SystemPanel/Margin/VBox/SpeedRow"]
 custom_minimum_size = Vector2(96, 38)
-text = "Fast"
+text = "快速"
 
 [node name="SlotsTitle" type="Label" parent="UiLayer/HudRoot/SystemPanel/Margin/VBox"]
 layout_mode = 2
 horizontal_alignment = 1
-text = "Slots"
+text = "档位列表"
 
 [node name="SlotButtons" type="VBoxContainer" parent="UiLayer/HudRoot/SystemPanel/Margin/VBox"]
 layout_mode = 2
@@ -424,33 +424,33 @@ theme_override_constants/separation = 8
 
 [node name="Slot1" type="Button" parent="UiLayer/HudRoot/SystemPanel/Margin/VBox/SlotButtons"]
 custom_minimum_size = Vector2(0, 42)
-text = "Slot 1"
+text = "档位 1"
 
 [node name="Slot2" type="Button" parent="UiLayer/HudRoot/SystemPanel/Margin/VBox/SlotButtons"]
 custom_minimum_size = Vector2(0, 42)
-text = "Slot 2"
+text = "档位 2"
 
 [node name="Slot3" type="Button" parent="UiLayer/HudRoot/SystemPanel/Margin/VBox/SlotButtons"]
 custom_minimum_size = Vector2(0, 42)
-text = "Slot 3"
+text = "档位 3"
 
 [node name="Slot4" type="Button" parent="UiLayer/HudRoot/SystemPanel/Margin/VBox/SlotButtons"]
 custom_minimum_size = Vector2(0, 42)
-text = "Slot 4"
+text = "档位 4"
 
 [node name="Slot5" type="Button" parent="UiLayer/HudRoot/SystemPanel/Margin/VBox/SlotButtons"]
 custom_minimum_size = Vector2(0, 42)
-text = "Slot 5"
+text = "档位 5"
 
 [node name="Slot6" type="Button" parent="UiLayer/HudRoot/SystemPanel/Margin/VBox/SlotButtons"]
 custom_minimum_size = Vector2(0, 42)
-text = "Slot 6"
+text = "档位 6"
 
 [node name="MenuHintLabel" type="Label" parent="UiLayer/HudRoot/SystemPanel/Margin/VBox"]
 layout_mode = 2
 horizontal_alignment = 1
 theme_override_colors/font_color = Color(0.690196, 0.772549, 0.905882, 1)
-text = "Use Save / Load for slot mode, then pick a slot."
+text = "这是旧系统面板入口，当前演示以独立页面为主。"
 
 [node name="Controllers" type="Node" parent="."]
 

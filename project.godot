@@ -11,13 +11,17 @@ config_version=5
 [application]
 
 config/name="godot_gal"
-run/main_scene="res://scenes/gal/gal_root.tscn"
+run/main_scene="res://scenes/gal/gal_app.tscn"
 config/features=PackedStringArray("4.6", "GL Compatibility")
 config/icon="res://icon.svg"
 
 [autoload]
 
 GalSession="*res://scripts/autoload/gal_session.gd"
+
+[dotnet]
+
+project/assembly_name="godot_gal"
 
 [physics]
 

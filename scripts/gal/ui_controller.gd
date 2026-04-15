@@ -2,12 +2,15 @@ extends Node
 
 signal advance_requested
 signal choice_selected(target: String)
+signal save_load_page_requested
 signal save_requested(slot: int)
 signal load_requested(slot: int)
 signal auto_toggle_requested
 signal skip_toggle_requested
 signal text_speed_selected(value: float)
 signal dialogue_line_revealed(speaker: String, text: String)
+
+const GalText = preload("res://scripts/gal/gal_text.gd")
 
 var _session
 var _slot_mode := "save"
@@ -18,6 +21,8 @@ var _current_text := ""
 @onready var _dialogue_text = $"../../UiLayer/HudRoot/DialoguePanel/Margin/VBox/DialogueText"
 @onready var _hint_label: Label = $"../../UiLayer/HudRoot/DialoguePanel/Margin/VBox/HintLabel"
 @onready var _notification_label: Label = $"../../UiLayer/HudRoot/NotificationLabel"
+@onready var _top_bar: HBoxContainer = $"../../UiLayer/HudRoot/TopBar"
+@onready var _dialogue_panel: PanelContainer = $"../../UiLayer/HudRoot/DialoguePanel"
 @onready var _choice_panel: PanelContainer = $"../../UiLayer/HudRoot/ChoicePanel"
 @onready var _choice_buttons: Array[Button] = [
 	$"../../UiLayer/HudRoot/ChoicePanel/Margin/VBox/ChoiceButtons/ChoiceButton1",
@@ -27,7 +32,10 @@ var _current_text := ""
 ]
 @onready var _backlog_panel: PanelContainer = $"../../UiLayer/HudRoot/BacklogPanel"
 @onready var _backlog_text: RichTextLabel = $"../../UiLayer/HudRoot/BacklogPanel/Margin/VBox/BacklogText"
+@onready var _backlog_title: Label = $"../../UiLayer/HudRoot/BacklogPanel/Margin/VBox/BacklogTitle"
+@onready var _close_backlog_button: Button = $"../../UiLayer/HudRoot/BacklogPanel/Margin/VBox/CloseBacklogButton"
 @onready var _system_panel: PanelContainer = $"../../UiLayer/HudRoot/SystemPanel"
+@onready var _choice_title: Label = $"../../UiLayer/HudRoot/ChoicePanel/Margin/VBox/ChoiceTitle"
 @onready var _slots_title: Label = $"../../UiLayer/HudRoot/SystemPanel/Margin/VBox/SlotsTitle"
 @onready var _slot_buttons: Array[Button] = [
 	$"../../UiLayer/HudRoot/SystemPanel/Margin/VBox/SlotButtons/Slot1",
@@ -39,6 +47,8 @@ var _current_text := ""
 ]
 @onready var _auto_button: Button = $"../../UiLayer/HudRoot/TopBar/AutoButton"
 @onready var _skip_button: Button = $"../../UiLayer/HudRoot/TopBar/SkipButton"
+@onready var _backlog_button: Button = $"../../UiLayer/HudRoot/TopBar/BacklogButton"
+@onready var _menu_button: Button = $"../../UiLayer/HudRoot/TopBar/MenuButton"
 
 
 func setup(session_ref) -> void:
@@ -47,18 +57,20 @@ func setup(session_ref) -> void:
 	_dialogue_text.reveal_finished.connect(_on_dialogue_reveal_finished)
 	_session.preferences_changed.connect(apply_preferences)
 	_session.backlog_changed.connect(refresh_backlog)
+	_apply_static_copy()
+	update_layout(get_viewport().get_visible_rect().size)
 	apply_preferences(_session.preferences)
 	refresh_backlog(_session.backlog)
 	_choice_panel.visible = false
 	_backlog_panel.visible = false
 	_system_panel.visible = false
-	show_notification("Demo framework ready.")
+	show_notification(GalText.notification_ready())
 
 
 func show_dialogue(speaker: String, line: String, instant: bool = false) -> void:
-	_current_speaker = speaker
+	_current_speaker = GalText.speaker_name(speaker)
 	_current_text = line
-	_speaker_label.text = speaker if not speaker.is_empty() else "Narration"
+	_speaker_label.text = _current_speaker
 	_dialogue_text.show_line(line, float(_session.preferences.get("text_speed", 0.025)), instant)
 	_choice_panel.visible = false
 
@@ -93,7 +105,7 @@ func show_choices(choices: Array) -> void:
 		if index < choices.size():
 			var choice: Dictionary = choices[index]
 			button.visible = true
-			button.text = String(choice.get("text", "Continue"))
+			button.text = String(choice.get("text", "继续"))
 			button.set_meta("target", String(choice.get("target", "")))
 		else:
 			button.visible = false
@@ -107,8 +119,8 @@ func hide_choices() -> void:
 func refresh_backlog(entries: Array) -> void:
 	var lines: PackedStringArray = []
 	for entry in entries:
-		var speaker := String(entry.get("speaker", "Narration"))
-		lines.append("%s: %s" % [speaker, String(entry.get("text", ""))])
+		var speaker := GalText.speaker_name(String(entry.get("speaker", "")))
+		lines.append("%s：%s" % [speaker, String(entry.get("text", ""))])
 	_backlog_text.text = "\n\n".join(lines)
 
 
@@ -136,13 +148,13 @@ func close_system_menu() -> void:
 
 func refresh_save_slots(mode: String, slots: Array) -> void:
 	_slot_mode = mode
-	_slots_title.text = "Slots (%s)" % mode.capitalize()
+	_slots_title.text = GalText.slot_mode_title(mode)
 	for index in range(_slot_buttons.size()):
 		var button := _slot_buttons[index]
 		if index < slots.size():
 			var slot_info: Dictionary = slots[index]
 			button.visible = true
-			button.text = String(slot_info.get("label", "Slot %d" % (index + 1)))
+			button.text = String(slot_info.get("label", GalText.slot_empty(index + 1)))
 			button.set_meta("slot", int(slot_info.get("slot", index + 1)))
 		else:
 			button.visible = false
@@ -150,9 +162,9 @@ func refresh_save_slots(mode: String, slots: Array) -> void:
 
 
 func apply_preferences(preferences: Dictionary) -> void:
-	_auto_button.text = "Auto %s" % ("ON" if bool(preferences.get("auto_mode", false)) else "OFF")
-	_skip_button.text = "Skip %s" % ("ON" if bool(preferences.get("skip_mode", false)) else "OFF")
-	_hint_label.text = "Advance: Enter / Space / Left Click   Backlog: Tab   Menu: Esc   Auto: A   Skip: S"
+	_auto_button.text = GalText.auto_button(bool(preferences.get("auto_mode", false)))
+	_skip_button.text = GalText.skip_button(bool(preferences.get("skip_mode", false)))
+	_hint_label.text = GalText.help_text()
 
 
 func set_help_text(text_value: String) -> void:
@@ -165,6 +177,88 @@ func show_notification(text_value: String) -> void:
 
 func is_modal_open() -> bool:
 	return _choice_panel.visible or _backlog_panel.visible or _system_panel.visible
+
+
+func set_runtime_active(active: bool) -> void:
+	_dialogue_text.set_process(active)
+
+
+func update_layout(viewport_size: Vector2) -> void:
+	var width := maxf(viewport_size.x, 640.0)
+	var height := maxf(viewport_size.y, 480.0)
+	var side_margin := clampf(width * 0.04, 18.0, 54.0)
+	var top_margin := clampf(height * 0.03, 14.0, 34.0)
+	var bottom_margin := clampf(height * 0.04, 20.0, 42.0)
+	var dialogue_height := clampf(height * 0.30, 190.0, 296.0)
+	var panel_width := minf(width - side_margin * 2.0, 680.0)
+	var backlog_width := minf(width - side_margin * 2.0, 920.0)
+	var backlog_height := clampf(height * 0.70, 260.0, 620.0)
+
+	_top_bar.anchor_left = 0.0
+	_top_bar.anchor_right = 1.0
+	_top_bar.offset_left = side_margin
+	_top_bar.offset_right = -side_margin
+	_top_bar.offset_top = top_margin
+	_top_bar.offset_bottom = top_margin + 48.0
+	_top_bar.add_theme_constant_override("separation", 8 if width < 900.0 else 10)
+
+	for button in [_auto_button, _skip_button, _backlog_button, _menu_button]:
+		button.custom_minimum_size = Vector2(86.0 if width < 900.0 else 102.0, 42.0)
+
+	_notification_label.anchor_left = 0.14 if width < 960.0 else 0.24
+	_notification_label.anchor_right = 0.86 if width < 960.0 else 0.76
+	_notification_label.offset_top = top_margin + 56.0
+	_notification_label.offset_bottom = top_margin + 92.0
+
+	_dialogue_panel.anchor_left = 0.0
+	_dialogue_panel.anchor_right = 1.0
+	_dialogue_panel.anchor_top = 1.0
+	_dialogue_panel.anchor_bottom = 1.0
+	_dialogue_panel.offset_left = side_margin
+	_dialogue_panel.offset_right = -side_margin
+	_dialogue_panel.offset_top = -(dialogue_height + bottom_margin)
+	_dialogue_panel.offset_bottom = -bottom_margin
+
+	_choice_panel.anchor_left = 0.5
+	_choice_panel.anchor_right = 0.5
+	_choice_panel.anchor_top = 0.18
+	_choice_panel.anchor_bottom = 0.18
+	_choice_panel.offset_left = -panel_width * 0.5
+	_choice_panel.offset_right = panel_width * 0.5
+	_choice_panel.offset_bottom = clampf(height * 0.40, 220.0, 340.0)
+
+	_backlog_panel.anchor_left = 0.5
+	_backlog_panel.anchor_right = 0.5
+	_backlog_panel.anchor_top = 0.08
+	_backlog_panel.anchor_bottom = 0.08
+	_backlog_panel.offset_left = -backlog_width * 0.5
+	_backlog_panel.offset_right = backlog_width * 0.5
+	_backlog_panel.offset_bottom = backlog_height
+
+	_system_panel.anchor_left = 0.5
+	_system_panel.anchor_right = 0.5
+	_system_panel.anchor_top = 0.12
+	_system_panel.anchor_bottom = 0.12
+	_system_panel.offset_left = -panel_width * 0.54
+	_system_panel.offset_right = panel_width * 0.54
+	_system_panel.offset_bottom = clampf(height * 0.56, 320.0, 520.0)
+
+
+func _apply_static_copy() -> void:
+	_speaker_label.text = GalText.DEFAULT_SPEAKER
+	_backlog_button.text = GalText.HUD_BACKLOG
+	_menu_button.text = GalText.STORY_MENU_LABEL
+	_choice_title.text = "请选择接下来的回应"
+	_backlog_title.text = "对话回顾"
+	_close_backlog_button.text = "关闭回顾"
+	$"../../UiLayer/HudRoot/SystemPanel/Margin/VBox/SystemTitle".text = GalText.SAVE_LOAD_TITLE
+	$"../../UiLayer/HudRoot/SystemPanel/Margin/VBox/SystemButtons/SaveModeButton".text = GalText.SAVE_MODE_SAVE
+	$"../../UiLayer/HudRoot/SystemPanel/Margin/VBox/SystemButtons/LoadModeButton".text = GalText.SAVE_MODE_LOAD
+	$"../../UiLayer/HudRoot/SystemPanel/Margin/VBox/SystemButtons/CloseSystemButton".text = "关闭"
+	$"../../UiLayer/HudRoot/SystemPanel/Margin/VBox/SpeedRow/SlowButton".text = GalText.SETTINGS_SPEED_SLOW
+	$"../../UiLayer/HudRoot/SystemPanel/Margin/VBox/SpeedRow/NormalButton".text = GalText.SETTINGS_SPEED_NORMAL
+	$"../../UiLayer/HudRoot/SystemPanel/Margin/VBox/SpeedRow/FastButton".text = GalText.SETTINGS_SPEED_FAST
+	$"../../UiLayer/HudRoot/SystemPanel/Margin/VBox/MenuHintLabel".text = "这是旧系统面板入口，当前演示以独立页面为主。"
 
 
 func _control_blocks_pointer_advance(control: Control) -> bool:
@@ -186,9 +280,9 @@ func _wire_buttons() -> void:
 	if not _auto_button.pressed.is_connected(_on_auto_button_pressed):
 		_auto_button.pressed.connect(_on_auto_button_pressed)
 		_skip_button.pressed.connect(_on_skip_button_pressed)
-		$"../../UiLayer/HudRoot/TopBar/BacklogButton".pressed.connect(toggle_backlog)
-		$"../../UiLayer/HudRoot/TopBar/MenuButton".pressed.connect(toggle_system_menu)
-		$"../../UiLayer/HudRoot/BacklogPanel/Margin/VBox/CloseBacklogButton".pressed.connect(toggle_backlog)
+		_backlog_button.pressed.connect(toggle_backlog)
+		_menu_button.pressed.connect(_on_save_load_button_pressed)
+		_close_backlog_button.pressed.connect(toggle_backlog)
 		$"../../UiLayer/HudRoot/SystemPanel/Margin/VBox/SystemButtons/SaveModeButton".pressed.connect(_on_save_mode_pressed)
 		$"../../UiLayer/HudRoot/SystemPanel/Margin/VBox/SystemButtons/LoadModeButton".pressed.connect(_on_load_mode_pressed)
 		$"../../UiLayer/HudRoot/SystemPanel/Margin/VBox/SystemButtons/CloseSystemButton".pressed.connect(toggle_system_menu)
@@ -207,6 +301,10 @@ func _on_dialogue_reveal_finished() -> void:
 
 func _on_choice_button_pressed(button: Button) -> void:
 	emit_signal("choice_selected", String(button.get_meta("target", "")))
+
+
+func _on_save_load_button_pressed() -> void:
+	emit_signal("save_load_page_requested")
 
 
 func _on_slot_button_pressed(button: Button) -> void:
@@ -229,12 +327,12 @@ func _on_skip_button_pressed() -> void:
 
 func _on_save_mode_pressed() -> void:
 	_slot_mode = "save"
-	_slots_title.text = "Slots (Save)"
+	_slots_title.text = GalText.slot_mode_title("save")
 
 
 func _on_load_mode_pressed() -> void:
 	_slot_mode = "load"
-	_slots_title.text = "Slots (Load)"
+	_slots_title.text = GalText.slot_mode_title("load")
 
 
 func _on_speed_selected(value: float) -> void:

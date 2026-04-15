@@ -58,7 +58,7 @@ static func _normalize_command(command: Dictionary) -> Dictionary:
 				if typeof(choice) != TYPE_DICTIONARY:
 					continue
 				choices.append({
-					"text": String(choice.get("text", "Continue")),
+					"text": String(choice.get("text", "继续")),
 					"target": String(choice.get("target", "")),
 					"set": Dictionary(choice.get("set", {})).duplicate(true),
 				})

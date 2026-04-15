@@ -1,6 +1,6 @@
 {
   "id": "prologue",
-  "title": "First Bell",
+  "title": "预铃之前",
   "start": "intro",
   "labels": {
     "intro": [
@@ -25,9 +25,9 @@
       },
       {
         "type": "say",
-        "speaker": "Luna",
+        "speaker": "露娜",
         "speaker_slot": "center",
-        "text": "You made it before the bell. That means the rooftop is still ours for a minute."
+        "text": "你赶在预铃前到了。这样一来，天台在这一分钟里还是只属于我们的。"
       },
       {
         "type": "set",
@@ -37,18 +37,18 @@
       },
       {
         "type": "say",
-        "speaker": "Narrator",
-        "text": "A warm spring light spills across the classroom, and Luna leans close like she already knows your answer."
+        "speaker": "旁白",
+        "text": "春日的暖光漫进教室，露娜微微俯身，像是早就知道你会怎么回答。"
       },
       {
         "type": "choice",
         "choices": [
           {
-            "text": "Ask what she means by \"ours\".",
+            "text": "问她“我们的”是什么意思。",
             "target": "ask_club"
           },
           {
-            "text": "Stay quiet and see what happens.",
+            "text": "先保持沉默，看看她想做什么。",
             "target": "stay_quiet"
           }
         ]
@@ -70,9 +70,9 @@
       },
       {
         "type": "say",
-        "speaker": "Rowan",
+        "speaker": "罗文",
         "speaker_slot": "right",
-        "text": "It means Luna already signed us up for the literature club demo. We are apparently the demo."
+        "text": "意思就是，露娜已经替我们报名了文学社的展示。很显然，我们本人就是展示内容。"
       },
       {
         "type": "effect",
@@ -88,9 +88,9 @@
     "stay_quiet": [
       {
         "type": "say",
-        "speaker": "Luna",
+        "speaker": "露娜",
         "speaker_slot": "center",
-        "text": "That look means you are letting me take the lead. Brave choice."
+        "text": "你这个表情，分明是在默认让我带路。很勇敢嘛。"
       },
       {
         "type": "jump",
@@ -115,9 +115,9 @@
       },
       {
         "type": "say",
-        "speaker": "Luna",
+        "speaker": "露娜",
         "speaker_slot": "center",
-        "text": "Then let me show you the stage properly. A club room is just a box. The sky is a better curtain."
+        "text": "那就让我正式给你看看舞台。社团教室只是个盒子，天空才更像幕布。"
       },
       {
         "type": "effect",
@@ -127,9 +127,9 @@
       },
       {
         "type": "say",
-        "speaker": "Rowan",
+        "speaker": "罗文",
         "speaker_slot": "right",
-        "text": "If this is the rehearsal version, I am terrified of opening night."
+        "text": "如果这都还只是彩排版，那我已经开始害怕正式演出了。"
       },
       {
         "type": "jump",
@@ -152,9 +152,9 @@
       },
       {
         "type": "say",
-        "speaker": "Luna",
+        "speaker": "露娜",
         "speaker_slot": "center",
-        "text": "Quiet, hm? Then listen carefully. The moments between words are where a story decides what it wants to become."
+        "text": "安静，是吗？那就仔细听。字句之间的空白，才是一段故事决定自己要变成什么的时候。"
       },
       {
         "type": "effect",
@@ -170,8 +170,8 @@
     "ending": [
       {
         "type": "say",
-        "speaker": "Narrator",
-        "text": "The starter framework ends here, but the scene tree, runtime, save slots, backlog, and effect hooks are ready for the next chapter."
+        "speaker": "旁白",
+        "text": "序章演示到这里结束，不过场景树、运行时、存档栏、回顾记录和演出效果接口，都已经为下一章准备好了。"
       }
     ]
   }

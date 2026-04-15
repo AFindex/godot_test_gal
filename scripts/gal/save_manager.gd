@@ -2,6 +2,7 @@ extends Node
 
 const SAVE_DIR := "user://gal_saves"
 const SLOT_COUNT := 6
+const GalText = preload("res://scripts/gal/gal_text.gd")
 
 
 func setup() -> void:
@@ -47,19 +48,18 @@ func list_slots() -> Array:
 			slots.append({
 				"slot": slot,
 				"empty": true,
-				"label": "Slot %d  Empty" % slot,
+				"label": GalText.slot_empty(slot),
 			})
 			continue
 
 		var preview_speaker := String(data.get("speaker", ""))
-		var preview_text := String(data.get("preview_text", "Continue story")).strip_edges()
-		if preview_text.length() > 44:
-			preview_text = "%s..." % preview_text.substr(0, 44)
-		var label := "Slot %d  %s%s" % [
+		var preview_text := String(data.get("preview_text", "继续阅读")).strip_edges()
+		var label := GalText.slot_label(
 			slot,
-			("%s: " % preview_speaker) if not preview_speaker.is_empty() else "",
+			preview_speaker,
 			preview_text,
-		]
+			int(data.get("saved_at_unix", 0))
+		)
 		slots.append({
 			"slot": slot,
 			"empty": false,
@@ -67,6 +67,37 @@ func list_slots() -> Array:
 			"data": data,
 		})
 	return slots
+
+
+func has_any_slots() -> bool:
+	for slot in range(1, SLOT_COUNT + 1):
+		if not load_slot(slot).is_empty():
+			return true
+	return false
+
+
+func get_slot_data(slot: int) -> Dictionary:
+	return load_slot(slot)
+
+
+func get_continue_slot_data(preferred_slot: int = 0) -> Dictionary:
+	if preferred_slot > 0:
+		var preferred := load_slot(preferred_slot)
+		if not preferred.is_empty():
+			return preferred
+
+	var latest_slot: Dictionary = {}
+	var latest_unix := -1
+	for slot in range(1, SLOT_COUNT + 1):
+		var data := load_slot(slot)
+		if data.is_empty():
+			continue
+		var saved_at := int(data.get("saved_at_unix", 0))
+		if saved_at > latest_unix:
+			latest_unix = saved_at
+			latest_slot = data
+
+	return latest_slot
 
 
 func _ensure_directory() -> void:

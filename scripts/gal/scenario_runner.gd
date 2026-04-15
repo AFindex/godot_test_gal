@@ -16,6 +16,7 @@ var _current_line: Dictionary = {}
 var _current_choices: Array = []
 var _auto_elapsed := 0.0
 var _auto_pending := false
+var _runtime_active := true
 
 
 func setup(session_ref, ui_controller_ref, presentation_director_ref) -> void:
@@ -26,6 +27,7 @@ func setup(session_ref, ui_controller_ref, presentation_director_ref) -> void:
 
 
 func start_scenario(path: String) -> void:
+	_runtime_active = true
 	_session.reset_story_state()
 	var loader_script = load("res://scripts/gal/scenario_loader.gd")
 	_scenario_path = path
@@ -42,6 +44,7 @@ func start_scenario(path: String) -> void:
 
 
 func restore_snapshot(snapshot: Dictionary) -> void:
+	_runtime_active = true
 	var loader_script = load("res://scripts/gal/scenario_loader.gd")
 	_scenario_path = String(snapshot.get("scenario_path", _scenario_path))
 	_scenario = loader_script.load_scenario(_scenario_path)
@@ -59,6 +62,8 @@ func restore_snapshot(snapshot: Dictionary) -> void:
 
 
 func handle_advance() -> void:
+	if not _runtime_active:
+		return
 	if _waiting_for_choice:
 		return
 	if not _waiting_for_advance:
@@ -74,6 +79,8 @@ func handle_advance() -> void:
 
 
 func select_choice(target: String) -> void:
+	if not _runtime_active:
+		return
 	if not _waiting_for_choice:
 		return
 	_waiting_for_choice = false
@@ -102,6 +109,10 @@ func get_cursor_key() -> String:
 
 
 func _process(delta: float) -> void:
+	if not _runtime_active:
+		_auto_elapsed = 0.0
+		_auto_pending = false
+		return
 	if not _waiting_for_advance:
 		_auto_elapsed = 0.0
 		_auto_pending = false
@@ -128,6 +139,13 @@ func _auto_advance() -> void:
 	_auto_pending = false
 	if _waiting_for_advance and not _ui_controller.is_revealing():
 		handle_advance()
+
+
+func set_runtime_active(active: bool) -> void:
+	_runtime_active = active
+	if not active:
+		_auto_elapsed = 0.0
+		_auto_pending = false
 
 
 func _run_until_pause() -> void:
