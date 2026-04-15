@@ -3,7 +3,7 @@ extends Control
 const START_SCENARIO_PATH := "res://data/gal/scenarios/prologue.json"
 const GalText = preload("res://scripts/gal/gal_text.gd")
 
-signal save_load_requested
+signal save_load_requested(mode: String)
 signal settings_requested
 
 @onready var _scenario_runner = $Controllers/ScenarioRunner
@@ -33,6 +33,7 @@ func start_new_game() -> void:
 	_ui_controller.hide_choices()
 	_ui_controller.show_notification(GalText.notification_ready())
 	_ui_controller.refresh_save_slots("save", _save_manager.list_slots())
+	_ui_controller.refresh_quick_actions(_save_manager.has_quick_save())
 	await _scenario_runner.start_scenario(START_SCENARIO_PATH)
 
 
@@ -70,6 +71,7 @@ func save_to_slot(slot: int) -> bool:
 		return false
 	GalSession.save_meta["last_slot"] = slot
 	_ui_controller.refresh_save_slots("save", _save_manager.list_slots())
+	_ui_controller.refresh_quick_actions(_save_manager.has_quick_save())
 	_ui_controller.show_notification(GalText.save_success(slot))
 	return true
 
@@ -84,6 +86,29 @@ func load_from_slot(slot: int) -> bool:
 	return true
 
 
+func quick_save() -> bool:
+	if not _story_started:
+		return false
+	var snapshot: Dictionary = _scenario_runner.build_save_snapshot()
+	var payload: Dictionary = _save_manager.save_quick(snapshot)
+	if payload.is_empty():
+		return false
+	_ui_controller.refresh_quick_actions(true)
+	_ui_controller.show_notification(GalText.quick_save_success())
+	return true
+
+
+func quick_load() -> bool:
+	var snapshot: Dictionary = _save_manager.load_quick()
+	if snapshot.is_empty():
+		_ui_controller.show_notification(GalText.quick_load_missing())
+		return false
+	await load_snapshot(snapshot)
+	_ui_controller.refresh_quick_actions(true)
+	_ui_controller.show_notification(GalText.quick_load_success())
+	return true
+
+
 func load_snapshot(snapshot: Dictionary) -> void:
 	if snapshot.is_empty():
 		return
@@ -92,6 +117,7 @@ func load_snapshot(snapshot: Dictionary) -> void:
 	set_story_active(true)
 	GalSession.apply_snapshot(snapshot)
 	_ui_controller.refresh_save_slots("save", _save_manager.list_slots())
+	_ui_controller.refresh_quick_actions(_save_manager.has_quick_save())
 	_ui_controller.close_backlog()
 	_ui_controller.hide_choices()
 	await _scenario_runner.restore_snapshot(snapshot)
@@ -106,6 +132,7 @@ func _initialize_runtime() -> void:
 	_scenario_runner.setup(GalSession, _ui_controller, _presentation_director)
 	_connect_signals()
 	_ui_controller.refresh_save_slots("save", _save_manager.list_slots())
+	_ui_controller.refresh_quick_actions(_save_manager.has_quick_save())
 	_ui_controller.set_help_text(GalText.help_text())
 	_ui_controller.update_layout(get_viewport().get_visible_rect().size)
 	set_story_active(false)
@@ -152,6 +179,8 @@ func _connect_signals() -> void:
 	_ui_controller.save_load_page_requested.connect(_on_save_load_requested)
 	_ui_controller.save_requested.connect(_on_save_requested)
 	_ui_controller.load_requested.connect(_on_load_requested)
+	_ui_controller.quick_save_requested.connect(_on_quick_save_requested)
+	_ui_controller.quick_load_requested.connect(_on_quick_load_requested)
 	_ui_controller.auto_toggle_requested.connect(_on_auto_toggle_requested)
 	_ui_controller.skip_toggle_requested.connect(_on_skip_toggle_requested)
 	_ui_controller.text_speed_selected.connect(_on_text_speed_selected)
@@ -200,8 +229,16 @@ func _on_scenario_finished() -> void:
 	_ui_controller.show_notification(GalText.story_finished())
 
 
-func _on_save_load_requested() -> void:
-	emit_signal("save_load_requested")
+func _on_save_load_requested(mode: String) -> void:
+	emit_signal("save_load_requested", mode)
+
+
+func _on_quick_save_requested() -> void:
+	quick_save()
+
+
+func _on_quick_load_requested() -> void:
+	await quick_load()
 
 
 func _on_settings_requested() -> void:

@@ -13,6 +13,7 @@ const SAVE_MODE_SAVE := "存档模式"
 const SAVE_MODE_LOAD := "读档模式"
 const SAVE_LOAD_BACK_TO_STORY := "返回剧情"
 const SAVE_LOAD_BACK_TO_TITLE := "返回首页"
+const SAVE_LOAD_RETURN_TITLE := "返回主界面"
 const SAVE_LOAD_TO_SETTINGS := "前往设置"
 const SAVE_LOAD_EMPTY_HINT := "当前没有可读取的存档。"
 
@@ -30,6 +31,13 @@ const SETTINGS_BACK_TO_TITLE := "回到首页"
 const STORY_MENU_LABEL := "存读"
 const HUD_BACKLOG := "回顾"
 const DEFAULT_SPEAKER := "旁白"
+const DIALOG_CONTINUE := "继续"
+const DIALOG_HISTORY := "历史"
+const DIALOG_SAVE := "存档"
+const DIALOG_LOAD := "读档"
+const DIALOG_QUICK_SAVE := "快存"
+const DIALOG_QUICK_LOAD := "快读"
+const DIALOG_MENU := "菜单"
 
 
 static func speaker_name(name: String) -> String:
@@ -45,7 +53,7 @@ static func skip_button(enabled: bool) -> String:
 
 
 static func help_text() -> String:
-	return "继续：Enter / Space / 左键   回顾：Tab   设置：Esc   存读：菜单按钮   自动：A   跳过：S"
+	return "快捷键：Enter / Space 继续，Tab 历史，Esc 菜单，A 自动，S 跳过。"
 
 
 static func notification_ready() -> String:
@@ -58,6 +66,18 @@ static func save_success(slot: int) -> String:
 
 static func load_success(slot: int) -> String:
 	return "已读取档位 %d。" % slot
+
+
+static func quick_save_success() -> String:
+	return "已完成快速保存。"
+
+
+static func quick_load_success() -> String:
+	return "已读取快速存档。"
+
+
+static func quick_load_missing() -> String:
+	return "当前还没有快速存档。"
 
 
 static func slot_empty(slot: int) -> String:
@@ -87,6 +107,10 @@ static func story_finished() -> String:
 
 static func continue_unavailable() -> String:
 	return "还没有可继续的进度，先开始新章节吧。"
+
+
+static func continue_live_hint() -> String:
+	return "当前阅读进度仍保留在内存中，可以直接继续。"
 
 
 static func save_load_hint(context: String) -> String:

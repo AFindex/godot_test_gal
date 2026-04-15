@@ -2,9 +2,11 @@ extends Node
 
 signal advance_requested
 signal choice_selected(target: String)
-signal save_load_page_requested
+signal save_load_page_requested(mode: String)
 signal save_requested(slot: int)
 signal load_requested(slot: int)
+signal quick_save_requested
+signal quick_load_requested
 signal auto_toggle_requested
 signal skip_toggle_requested
 signal text_speed_selected(value: float)
@@ -20,6 +22,7 @@ var _current_text := ""
 @onready var _speaker_label: Label = $"../../UiLayer/HudRoot/DialoguePanel/Margin/VBox/SpeakerLabel"
 @onready var _dialogue_text = $"../../UiLayer/HudRoot/DialoguePanel/Margin/VBox/DialogueText"
 @onready var _hint_label: Label = $"../../UiLayer/HudRoot/DialoguePanel/Margin/VBox/HintLabel"
+@onready var _action_buttons: HFlowContainer = $"../../UiLayer/HudRoot/DialoguePanel/Margin/VBox/ActionButtons"
 @onready var _notification_label: Label = $"../../UiLayer/HudRoot/NotificationLabel"
 @onready var _top_bar: HBoxContainer = $"../../UiLayer/HudRoot/TopBar"
 @onready var _dialogue_panel: PanelContainer = $"../../UiLayer/HudRoot/DialoguePanel"
@@ -45,6 +48,15 @@ var _current_text := ""
 	$"../../UiLayer/HudRoot/SystemPanel/Margin/VBox/SlotButtons/Slot5",
 	$"../../UiLayer/HudRoot/SystemPanel/Margin/VBox/SlotButtons/Slot6",
 ]
+@onready var _continue_action_button: Button = $"../../UiLayer/HudRoot/DialoguePanel/Margin/VBox/ActionButtons/ContinueActionButton"
+@onready var _history_action_button: Button = $"../../UiLayer/HudRoot/DialoguePanel/Margin/VBox/ActionButtons/HistoryActionButton"
+@onready var _save_action_button: Button = $"../../UiLayer/HudRoot/DialoguePanel/Margin/VBox/ActionButtons/SaveActionButton"
+@onready var _load_action_button: Button = $"../../UiLayer/HudRoot/DialoguePanel/Margin/VBox/ActionButtons/LoadActionButton"
+@onready var _quick_save_action_button: Button = $"../../UiLayer/HudRoot/DialoguePanel/Margin/VBox/ActionButtons/QuickSaveActionButton"
+@onready var _quick_load_action_button: Button = $"../../UiLayer/HudRoot/DialoguePanel/Margin/VBox/ActionButtons/QuickLoadActionButton"
+@onready var _auto_action_button: Button = $"../../UiLayer/HudRoot/DialoguePanel/Margin/VBox/ActionButtons/AutoActionButton"
+@onready var _skip_action_button: Button = $"../../UiLayer/HudRoot/DialoguePanel/Margin/VBox/ActionButtons/SkipActionButton"
+@onready var _menu_action_button: Button = $"../../UiLayer/HudRoot/DialoguePanel/Margin/VBox/ActionButtons/MenuActionButton"
 @onready var _auto_button: Button = $"../../UiLayer/HudRoot/TopBar/AutoButton"
 @onready var _skip_button: Button = $"../../UiLayer/HudRoot/TopBar/SkipButton"
 @onready var _backlog_button: Button = $"../../UiLayer/HudRoot/TopBar/BacklogButton"
@@ -64,6 +76,7 @@ func setup(session_ref) -> void:
 	_choice_panel.visible = false
 	_backlog_panel.visible = false
 	_system_panel.visible = false
+	refresh_quick_actions(false)
 	show_notification(GalText.notification_ready())
 
 
@@ -164,6 +177,8 @@ func refresh_save_slots(mode: String, slots: Array) -> void:
 func apply_preferences(preferences: Dictionary) -> void:
 	_auto_button.text = GalText.auto_button(bool(preferences.get("auto_mode", false)))
 	_skip_button.text = GalText.skip_button(bool(preferences.get("skip_mode", false)))
+	_auto_action_button.text = GalText.auto_button(bool(preferences.get("auto_mode", false)))
+	_skip_action_button.text = GalText.skip_button(bool(preferences.get("skip_mode", false)))
 	_hint_label.text = GalText.help_text()
 
 
@@ -183,13 +198,17 @@ func set_runtime_active(active: bool) -> void:
 	_dialogue_text.set_process(active)
 
 
+func refresh_quick_actions(has_quick_save: bool) -> void:
+	_quick_load_action_button.disabled = not has_quick_save
+
+
 func update_layout(viewport_size: Vector2) -> void:
 	var width := maxf(viewport_size.x, 640.0)
 	var height := maxf(viewport_size.y, 480.0)
 	var side_margin := clampf(width * 0.04, 18.0, 54.0)
 	var top_margin := clampf(height * 0.03, 14.0, 34.0)
 	var bottom_margin := clampf(height * 0.04, 20.0, 42.0)
-	var dialogue_height := clampf(height * 0.30, 190.0, 296.0)
+	var dialogue_height := clampf(height * 0.35, 220.0, 332.0)
 	var panel_width := minf(width - side_margin * 2.0, 680.0)
 	var backlog_width := minf(width - side_margin * 2.0, 920.0)
 	var backlog_height := clampf(height * 0.70, 260.0, 620.0)
@@ -204,6 +223,22 @@ func update_layout(viewport_size: Vector2) -> void:
 
 	for button in [_auto_button, _skip_button, _backlog_button, _menu_button]:
 		button.custom_minimum_size = Vector2(86.0 if width < 900.0 else 102.0, 42.0)
+
+	_action_buttons.add_theme_constant_override("h_separation", 8 if width < 920.0 else 10)
+	_action_buttons.add_theme_constant_override("v_separation", 8)
+	var action_button_width := 86.0 if width < 900.0 else 92.0
+	for button in [
+		_continue_action_button,
+		_history_action_button,
+		_save_action_button,
+		_load_action_button,
+		_quick_save_action_button,
+		_quick_load_action_button,
+		_auto_action_button,
+		_skip_action_button,
+		_menu_action_button,
+	]:
+		button.custom_minimum_size = Vector2(action_button_width, 34.0)
 
 	_notification_label.anchor_left = 0.14 if width < 960.0 else 0.24
 	_notification_label.anchor_right = 0.86 if width < 960.0 else 0.76
@@ -248,6 +283,13 @@ func _apply_static_copy() -> void:
 	_speaker_label.text = GalText.DEFAULT_SPEAKER
 	_backlog_button.text = GalText.HUD_BACKLOG
 	_menu_button.text = GalText.STORY_MENU_LABEL
+	_continue_action_button.text = GalText.DIALOG_CONTINUE
+	_history_action_button.text = GalText.DIALOG_HISTORY
+	_save_action_button.text = GalText.DIALOG_SAVE
+	_load_action_button.text = GalText.DIALOG_LOAD
+	_quick_save_action_button.text = GalText.DIALOG_QUICK_SAVE
+	_quick_load_action_button.text = GalText.DIALOG_QUICK_LOAD
+	_menu_action_button.text = GalText.DIALOG_MENU
 	_choice_title.text = "请选择接下来的回应"
 	_backlog_title.text = "对话回顾"
 	_close_backlog_button.text = "关闭回顾"
@@ -278,10 +320,19 @@ func _control_blocks_pointer_advance(control: Control) -> bool:
 
 func _wire_buttons() -> void:
 	if not _auto_button.pressed.is_connected(_on_auto_button_pressed):
+		_continue_action_button.pressed.connect(request_advance)
+		_history_action_button.pressed.connect(toggle_backlog)
+		_save_action_button.pressed.connect(_on_open_save_page_pressed)
+		_load_action_button.pressed.connect(_on_open_load_page_pressed)
+		_quick_save_action_button.pressed.connect(_on_quick_save_pressed)
+		_quick_load_action_button.pressed.connect(_on_quick_load_pressed)
+		_auto_action_button.pressed.connect(_on_auto_button_pressed)
+		_skip_action_button.pressed.connect(_on_skip_button_pressed)
+		_menu_action_button.pressed.connect(_on_open_menu_pressed)
 		_auto_button.pressed.connect(_on_auto_button_pressed)
 		_skip_button.pressed.connect(_on_skip_button_pressed)
 		_backlog_button.pressed.connect(toggle_backlog)
-		_menu_button.pressed.connect(_on_save_load_button_pressed)
+		_menu_button.pressed.connect(_on_open_menu_pressed)
 		_close_backlog_button.pressed.connect(toggle_backlog)
 		$"../../UiLayer/HudRoot/SystemPanel/Margin/VBox/SystemButtons/SaveModeButton".pressed.connect(_on_save_mode_pressed)
 		$"../../UiLayer/HudRoot/SystemPanel/Margin/VBox/SystemButtons/LoadModeButton".pressed.connect(_on_load_mode_pressed)
@@ -303,8 +354,24 @@ func _on_choice_button_pressed(button: Button) -> void:
 	emit_signal("choice_selected", String(button.get_meta("target", "")))
 
 
-func _on_save_load_button_pressed() -> void:
-	emit_signal("save_load_page_requested")
+func _on_open_save_page_pressed() -> void:
+	emit_signal("save_load_page_requested", "save")
+
+
+func _on_open_load_page_pressed() -> void:
+	emit_signal("save_load_page_requested", "load")
+
+
+func _on_open_menu_pressed() -> void:
+	emit_signal("save_load_page_requested", "")
+
+
+func _on_quick_save_pressed() -> void:
+	emit_signal("quick_save_requested")
+
+
+func _on_quick_load_pressed() -> void:
+	emit_signal("quick_load_requested")
 
 
 func _on_slot_button_pressed(button: Button) -> void:

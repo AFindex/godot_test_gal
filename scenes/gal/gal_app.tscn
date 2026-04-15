@@ -260,6 +260,10 @@ alignment = 1
 layout_mode = 2
 text = "前往设置"
 
+[node name="TitleButton" type="Button" parent="FrontEndLayer/SaveLoadPage/Scroll/Margin/Center/Card/Margin/VBox/ActionRow"]
+layout_mode = 2
+text = "返回主界面"
+
 [node name="BackButton" type="Button" parent="FrontEndLayer/SaveLoadPage/Scroll/Margin/Center/Card/Margin/VBox/ActionRow"]
 layout_mode = 2
 text = "返回首页"

@@ -2,6 +2,7 @@ extends Node
 
 const SAVE_DIR := "user://gal_saves"
 const SLOT_COUNT := 6
+const QUICK_SAVE_PATH := "user://gal_quick.save"
 const GalText = preload("res://scripts/gal/gal_text.gd")
 
 
@@ -29,6 +30,33 @@ func load_slot(slot: int, silent: bool = true) -> Dictionary:
 		return {}
 
 	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return {}
+
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return {}
+
+	return Dictionary(parsed)
+
+
+func save_quick(snapshot: Dictionary) -> Dictionary:
+	var payload := snapshot.duplicate(true)
+	payload["slot"] = 0
+	payload["saved_at_unix"] = Time.get_unix_time_from_system()
+	payload["save_kind"] = "quick"
+	var file := FileAccess.open(QUICK_SAVE_PATH, FileAccess.WRITE)
+	if file == null:
+		return {}
+	file.store_string(JSON.stringify(payload, "\t"))
+	return payload
+
+
+func load_quick() -> Dictionary:
+	if not FileAccess.file_exists(QUICK_SAVE_PATH):
+		return {}
+
+	var file := FileAccess.open(QUICK_SAVE_PATH, FileAccess.READ)
 	if file == null:
 		return {}
 
@@ -74,6 +102,10 @@ func has_any_slots() -> bool:
 		if not load_slot(slot).is_empty():
 			return true
 	return false
+
+
+func has_quick_save() -> bool:
+	return not load_quick().is_empty()
 
 
 func get_slot_data(slot: int) -> Dictionary:

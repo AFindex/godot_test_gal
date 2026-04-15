@@ -254,8 +254,51 @@ script = ExtResource("6_typewriter")
 
 [node name="HintLabel" type="Label" parent="UiLayer/HudRoot/DialoguePanel/Margin/VBox"]
 layout_mode = 2
+autowrap_mode = 3
 theme_override_colors/font_color = Color(0.690196, 0.772549, 0.905882, 1)
-text = "继续：Enter / Space / 左键   回顾：Tab   设置：Esc   存读：菜单按钮   自动：A   跳过：S"
+text = "快捷键：Enter / Space 继续，Tab 历史，Esc 菜单，A 自动，S 跳过。"
+
+[node name="ActionButtons" type="HFlowContainer" parent="UiLayer/HudRoot/DialoguePanel/Margin/VBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+
+[node name="ContinueActionButton" type="Button" parent="UiLayer/HudRoot/DialoguePanel/Margin/VBox/ActionButtons"]
+layout_mode = 2
+text = "继续"
+
+[node name="HistoryActionButton" type="Button" parent="UiLayer/HudRoot/DialoguePanel/Margin/VBox/ActionButtons"]
+layout_mode = 2
+text = "历史"
+
+[node name="SaveActionButton" type="Button" parent="UiLayer/HudRoot/DialoguePanel/Margin/VBox/ActionButtons"]
+layout_mode = 2
+text = "存档"
+
+[node name="LoadActionButton" type="Button" parent="UiLayer/HudRoot/DialoguePanel/Margin/VBox/ActionButtons"]
+layout_mode = 2
+text = "读档"
+
+[node name="QuickSaveActionButton" type="Button" parent="UiLayer/HudRoot/DialoguePanel/Margin/VBox/ActionButtons"]
+layout_mode = 2
+text = "快存"
+
+[node name="QuickLoadActionButton" type="Button" parent="UiLayer/HudRoot/DialoguePanel/Margin/VBox/ActionButtons"]
+layout_mode = 2
+text = "快读"
+
+[node name="AutoActionButton" type="Button" parent="UiLayer/HudRoot/DialoguePanel/Margin/VBox/ActionButtons"]
+layout_mode = 2
+text = "自动：关"
+
+[node name="SkipActionButton" type="Button" parent="UiLayer/HudRoot/DialoguePanel/Margin/VBox/ActionButtons"]
+layout_mode = 2
+text = "跳过：关"
+
+[node name="MenuActionButton" type="Button" parent="UiLayer/HudRoot/DialoguePanel/Margin/VBox/ActionButtons"]
+layout_mode = 2
+text = "菜单"
 
 [node name="ChoicePanel" type="PanelContainer" parent="UiLayer/HudRoot"]
 visible = false

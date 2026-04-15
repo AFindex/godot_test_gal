@@ -28,6 +28,7 @@ var _save_mode := "load"
 @onready var _save_mode_button: Button = $FrontEndLayer/SaveLoadPage/Scroll/Margin/Center/Card/Margin/VBox/ModeRow/SaveModeButton
 @onready var _load_mode_button: Button = $FrontEndLayer/SaveLoadPage/Scroll/Margin/Center/Card/Margin/VBox/ModeRow/LoadModeButton
 @onready var _save_load_settings_button: Button = $FrontEndLayer/SaveLoadPage/Scroll/Margin/Center/Card/Margin/VBox/ActionRow/SettingsButton
+@onready var _save_load_title_button: Button = $FrontEndLayer/SaveLoadPage/Scroll/Margin/Center/Card/Margin/VBox/ActionRow/TitleButton
 @onready var _save_load_back_button: Button = $FrontEndLayer/SaveLoadPage/Scroll/Margin/Center/Card/Margin/VBox/ActionRow/BackButton
 @onready var _slot_buttons: Array[Button] = [
 	$FrontEndLayer/SaveLoadPage/Scroll/Margin/Center/Card/Margin/VBox/Slots/Slot1,
@@ -96,6 +97,7 @@ func _wire_buttons() -> void:
 	_save_mode_button.pressed.connect(_on_save_mode_pressed)
 	_load_mode_button.pressed.connect(_on_load_mode_pressed)
 	_save_load_settings_button.pressed.connect(_on_save_load_settings_pressed)
+	_save_load_title_button.pressed.connect(_on_save_load_title_pressed)
 	_save_load_back_button.pressed.connect(_handle_save_load_back)
 	_settings_back_button.pressed.connect(_handle_settings_back)
 	_auto_checkbox.toggled.connect(_on_auto_toggled)
@@ -119,6 +121,7 @@ func _apply_copy() -> void:
 	_save_mode_button.text = GalText.SAVE_MODE_SAVE
 	_load_mode_button.text = GalText.SAVE_MODE_LOAD
 	_save_load_settings_button.text = GalText.SAVE_LOAD_TO_SETTINGS
+	_save_load_title_button.text = GalText.SAVE_LOAD_RETURN_TITLE
 
 	_settings_title.text = GalText.SETTINGS_TITLE
 	_settings_description.text = GalText.SETTINGS_DESCRIPTION
@@ -144,7 +147,7 @@ func _update_layout(viewport_size: Vector2) -> void:
 	for button in _slot_buttons:
 		button.custom_minimum_size = Vector2(0.0, slot_height)
 
-	for button in [_save_mode_button, _load_mode_button, _save_load_settings_button, _save_load_back_button, _settings_back_button]:
+	for button in [_save_mode_button, _load_mode_button, _save_load_settings_button, _save_load_title_button, _save_load_back_button, _settings_back_button]:
 		button.custom_minimum_size = Vector2(0.0, 46.0)
 
 
@@ -171,9 +174,12 @@ func _show_story_page() -> void:
 	_story_root.set_story_active(true)
 
 
-func _open_save_load_page(context: String) -> void:
+func _open_save_load_page(context: String, preferred_mode: String = "") -> void:
 	_save_context = context
-	_save_mode = "save" if context == "story" else "load"
+	if preferred_mode in ["save", "load"]:
+		_save_mode = preferred_mode
+	else:
+		_save_mode = "save" if context == "story" else "load"
 	_story_root.visible = context == "story"
 	_overlay_shade.visible = context == "story"
 	_story_root.set_story_active(false)
@@ -191,6 +197,11 @@ func _open_settings_page(context: String) -> void:
 
 
 func _refresh_start_page() -> void:
+	if _story_root.has_active_story():
+		_continue_button.disabled = false
+		_start_status_label.text = GalText.continue_live_hint()
+		return
+
 	var continue_snapshot: Dictionary = _story_root.get_continue_snapshot()
 	var has_continue: bool = not continue_snapshot.is_empty()
 	_continue_button.disabled = not has_continue
@@ -202,6 +213,7 @@ func _refresh_save_load_page() -> void:
 	_save_mode_button.disabled = _save_context != "story" or not _story_root.has_active_story()
 	_save_mode_button.set_pressed_no_signal(_save_mode == "save")
 	_load_mode_button.set_pressed_no_signal(_save_mode == "load")
+	_save_load_title_button.visible = _save_context == "story"
 	_save_load_back_button.text = GalText.SAVE_LOAD_BACK_TO_STORY if _save_context == "story" else GalText.SAVE_LOAD_BACK_TO_TITLE
 	_save_load_settings_button.visible = true
 	var slots: Array = _story_root.list_slots()
@@ -233,6 +245,10 @@ func _handle_settings_back() -> void:
 
 
 func _on_continue_pressed() -> void:
+	if _story_root.has_active_story():
+		_show_story_page()
+		return
+
 	var snapshot: Dictionary = _story_root.get_continue_snapshot()
 	if snapshot.is_empty():
 		_refresh_start_page()
@@ -258,8 +274,8 @@ func _on_start_settings_pressed() -> void:
 	_open_settings_page("startup")
 
 
-func _on_story_save_load_requested() -> void:
-	_open_save_load_page("story")
+func _on_story_save_load_requested(mode: String) -> void:
+	_open_save_load_page("story", mode)
 
 
 func _on_story_settings_requested() -> void:
@@ -280,6 +296,10 @@ func _on_load_mode_pressed() -> void:
 
 func _on_save_load_settings_pressed() -> void:
 	_open_settings_page(_save_context)
+
+
+func _on_save_load_title_pressed() -> void:
+	_show_start_page()
 
 
 func _on_slot_pressed(slot: int) -> void:
