@@ -1,0 +1,13 @@
+{
+  "backgrounds": {
+    "classroom_day": "res://assets/backgrounds/classroom_day.svg",
+    "rooftop_sunset": "res://assets/backgrounds/rooftop_sunset.svg",
+    "evening_room": "res://assets/backgrounds/evening_room.svg"
+  },
+  "portraits": {
+    "luna_smile": "res://assets/portraits/luna_smile.svg",
+    "luna_surprised": "res://assets/portraits/luna_surprised.svg",
+    "rowan_neutral": "res://assets/portraits/rowan_neutral.svg"
+  },
+  "music": {}
+}

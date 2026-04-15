@@ -1,0 +1,24 @@
+# Godot 4 editor caches
+.godot/
+
+# Export templates / platform build folders
+/android/
+/ios/
+/build/
+/dist/
+
+# Mono / C# generated output
+/.mono/
+/data_*/
+mono_crash.*.json
+
+# IDE settings
+/.idea/
+/.vs/
+/.vscode/
+*.code-workspace
+
+# OS cruft
+.DS_Store
+Thumbs.db
+desktop.ini

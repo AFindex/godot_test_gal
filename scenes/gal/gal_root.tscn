@@ -1,0 +1,467 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/gal/gal_root.gd" id="1_root"]
+[ext_resource type="Script" path="res://scripts/gal/scenario_runner.gd" id="2_runner"]
+[ext_resource type="Script" path="res://scripts/gal/presentation_director.gd" id="3_presentation"]
+[ext_resource type="Script" path="res://scripts/gal/ui_controller.gd" id="4_ui"]
+[ext_resource type="Script" path="res://scripts/gal/save_manager.gd" id="5_save"]
+[ext_resource type="Script" path="res://scripts/gal/ui/typewriter_text.gd" id="6_typewriter"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dialogue"]
+bg_color = Color(0.054902, 0.0745098, 0.133333, 0.86)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.623529, 0.764706, 0.945098, 0.76)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+shadow_color = Color(0, 0, 0, 0.28)
+shadow_size = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_modal"]
+bg_color = Color(0.0352941, 0.0470588, 0.0862745, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.729412, 0.85098, 1, 0.86)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+shadow_color = Color(0, 0, 0, 0.34)
+shadow_size = 12
+
+[node name="GalRoot" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_root")
+
+[node name="StageRoot" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BackgroundLayer" type="Control" parent="StageRoot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="BackgroundCurrent" type="TextureRect" parent="StageRoot/BackgroundLayer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="BackgroundNext" type="TextureRect" parent="StageRoot/BackgroundLayer"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+expand_mode = 1
+stretch_mode = 6
+modulate = Color(1, 1, 1, 0)
+
+[node name="CharacterLayer" type="Control" parent="StageRoot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="LeftPortrait" type="TextureRect" parent="StageRoot/CharacterLayer"]
+layout_mode = 1
+anchor_left = 0.02
+anchor_top = 0.14
+anchor_right = 0.36
+anchor_bottom = 0.98
+expand_mode = 1
+stretch_mode = 5
+modulate = Color(1, 1, 1, 0)
+
+[node name="CenterPortrait" type="TextureRect" parent="StageRoot/CharacterLayer"]
+layout_mode = 1
+anchor_left = 0.28
+anchor_top = 0.08
+anchor_right = 0.72
+anchor_bottom = 1.0
+expand_mode = 1
+stretch_mode = 5
+modulate = Color(1, 1, 1, 0)
+
+[node name="RightPortrait" type="TextureRect" parent="StageRoot/CharacterLayer"]
+layout_mode = 1
+anchor_left = 0.64
+anchor_top = 0.14
+anchor_right = 0.98
+anchor_bottom = 0.98
+expand_mode = 1
+stretch_mode = 5
+modulate = Color(1, 1, 1, 0)
+
+[node name="FxLayer" type="Control" parent="StageRoot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="FlashOverlay" type="ColorRect" parent="StageRoot/FxLayer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(1, 1, 1, 0)
+mouse_filter = 2
+
+[node name="FadeOverlay" type="ColorRect" parent="StageRoot/FxLayer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+mouse_filter = 2
+
+[node name="AudioLayer" type="Node" parent="StageRoot"]
+
+[node name="MusicPlayer" type="AudioStreamPlayer" parent="StageRoot/AudioLayer"]
+bus = &"Master"
+
+[node name="SfxPlayer" type="AudioStreamPlayer" parent="StageRoot/AudioLayer"]
+bus = &"Master"
+
+[node name="UiLayer" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="HudRoot" type="Control" parent="UiLayer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="TopBar" type="HBoxContainer" parent="UiLayer/HudRoot"]
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -480.0
+offset_top = 28.0
+offset_right = -28.0
+offset_bottom = 84.0
+alignment = 2
+theme_override_constants/separation = 10
+
+[node name="AutoButton" type="Button" parent="UiLayer/HudRoot/TopBar"]
+custom_minimum_size = Vector2(100, 42)
+text = "Auto OFF"
+
+[node name="SkipButton" type="Button" parent="UiLayer/HudRoot/TopBar"]
+custom_minimum_size = Vector2(100, 42)
+text = "Skip OFF"
+
+[node name="BacklogButton" type="Button" parent="UiLayer/HudRoot/TopBar"]
+custom_minimum_size = Vector2(110, 42)
+text = "Backlog"
+
+[node name="MenuButton" type="Button" parent="UiLayer/HudRoot/TopBar"]
+custom_minimum_size = Vector2(90, 42)
+text = "Menu"
+
+[node name="NotificationLabel" type="Label" parent="UiLayer/HudRoot"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.03
+anchor_right = 0.5
+anchor_bottom = 0.03
+offset_left = -320.0
+offset_right = 320.0
+offset_bottom = 38.0
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.95, 0.97, 1, 0.96)
+text = "Demo framework ready."
+
+[node name="DialoguePanel" type="PanelContainer" parent="UiLayer/HudRoot"]
+layout_mode = 1
+anchor_left = 0.04
+anchor_top = 1.0
+anchor_right = 0.96
+anchor_bottom = 1.0
+offset_top = -254.0
+offset_bottom = -28.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_dialogue")
+
+[node name="Margin" type="MarginContainer" parent="UiLayer/HudRoot/DialoguePanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 26
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 26
+theme_override_constants/margin_bottom = 20
+
+[node name="VBox" type="VBoxContainer" parent="UiLayer/HudRoot/DialoguePanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="SpeakerLabel" type="Label" parent="UiLayer/HudRoot/DialoguePanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.941176, 0.905882, 0.705882, 1)
+text = "Narration"
+
+[node name="DialogueText" type="RichTextLabel" parent="UiLayer/HudRoot/DialoguePanel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+bbcode_enabled = false
+scroll_active = false
+fit_content = false
+autowrap_mode = 3
+theme_override_colors/default_color = Color(0.976471, 0.980392, 1, 1)
+text = ""
+script = ExtResource("6_typewriter")
+
+[node name="HintLabel" type="Label" parent="UiLayer/HudRoot/DialoguePanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.690196, 0.772549, 0.905882, 1)
+text = "Advance: Enter / Space / Left Click   Backlog: Tab   Menu: Esc   Auto: A   Skip: S"
+
+[node name="ChoicePanel" type="PanelContainer" parent="UiLayer/HudRoot"]
+visible = false
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.18
+anchor_right = 0.5
+anchor_bottom = 0.18
+offset_left = -280.0
+offset_right = 280.0
+offset_bottom = 260.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_modal")
+
+[node name="Margin" type="MarginContainer" parent="UiLayer/HudRoot/ChoicePanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 20
+
+[node name="VBox" type="VBoxContainer" parent="UiLayer/HudRoot/ChoicePanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="ChoiceTitle" type="Label" parent="UiLayer/HudRoot/ChoicePanel/Margin/VBox"]
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.941176, 0.905882, 0.705882, 1)
+text = "Choose a reply"
+
+[node name="ChoiceButtons" type="VBoxContainer" parent="UiLayer/HudRoot/ChoicePanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ChoiceButton1" type="Button" parent="UiLayer/HudRoot/ChoicePanel/Margin/VBox/ChoiceButtons"]
+custom_minimum_size = Vector2(0, 42)
+text = "Choice 1"
+
+[node name="ChoiceButton2" type="Button" parent="UiLayer/HudRoot/ChoicePanel/Margin/VBox/ChoiceButtons"]
+custom_minimum_size = Vector2(0, 42)
+text = "Choice 2"
+
+[node name="ChoiceButton3" type="Button" parent="UiLayer/HudRoot/ChoicePanel/Margin/VBox/ChoiceButtons"]
+custom_minimum_size = Vector2(0, 42)
+text = "Choice 3"
+
+[node name="ChoiceButton4" type="Button" parent="UiLayer/HudRoot/ChoicePanel/Margin/VBox/ChoiceButtons"]
+custom_minimum_size = Vector2(0, 42)
+text = "Choice 4"
+
+[node name="BacklogPanel" type="PanelContainer" parent="UiLayer/HudRoot"]
+visible = false
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.12
+anchor_right = 0.5
+anchor_bottom = 0.12
+offset_left = -360.0
+offset_right = 360.0
+offset_bottom = 500.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_modal")
+
+[node name="Margin" type="MarginContainer" parent="UiLayer/HudRoot/BacklogPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 20
+
+[node name="VBox" type="VBoxContainer" parent="UiLayer/HudRoot/BacklogPanel/Margin"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="BacklogTitle" type="Label" parent="UiLayer/HudRoot/BacklogPanel/Margin/VBox"]
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.941176, 0.905882, 0.705882, 1)
+text = "Backlog"
+
+[node name="BacklogText" type="RichTextLabel" parent="UiLayer/HudRoot/BacklogPanel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+bbcode_enabled = false
+scroll_active = true
+fit_content = false
+autowrap_mode = 3
+theme_override_colors/default_color = Color(0.976471, 0.980392, 1, 1)
+text = ""
+
+[node name="CloseBacklogButton" type="Button" parent="UiLayer/HudRoot/BacklogPanel/Margin/VBox"]
+layout_mode = 2
+text = "Close Backlog"
+
+[node name="SystemPanel" type="PanelContainer" parent="UiLayer/HudRoot"]
+visible = false
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.18
+anchor_right = 0.5
+anchor_bottom = 0.18
+offset_left = -340.0
+offset_right = 340.0
+offset_bottom = 520.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_modal")
+
+[node name="Margin" type="MarginContainer" parent="UiLayer/HudRoot/SystemPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 20
+
+[node name="VBox" type="VBoxContainer" parent="UiLayer/HudRoot/SystemPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="SystemTitle" type="Label" parent="UiLayer/HudRoot/SystemPanel/Margin/VBox"]
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.941176, 0.905882, 0.705882, 1)
+text = "System"
+
+[node name="SystemButtons" type="HBoxContainer" parent="UiLayer/HudRoot/SystemPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="SaveModeButton" type="Button" parent="UiLayer/HudRoot/SystemPanel/Margin/VBox/SystemButtons"]
+custom_minimum_size = Vector2(96, 38)
+text = "Save"
+
+[node name="LoadModeButton" type="Button" parent="UiLayer/HudRoot/SystemPanel/Margin/VBox/SystemButtons"]
+custom_minimum_size = Vector2(96, 38)
+text = "Load"
+
+[node name="CloseSystemButton" type="Button" parent="UiLayer/HudRoot/SystemPanel/Margin/VBox/SystemButtons"]
+custom_minimum_size = Vector2(96, 38)
+text = "Close"
+
+[node name="SpeedRow" type="HBoxContainer" parent="UiLayer/HudRoot/SystemPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="SlowButton" type="Button" parent="UiLayer/HudRoot/SystemPanel/Margin/VBox/SpeedRow"]
+custom_minimum_size = Vector2(96, 38)
+text = "Slow"
+
+[node name="NormalButton" type="Button" parent="UiLayer/HudRoot/SystemPanel/Margin/VBox/SpeedRow"]
+custom_minimum_size = Vector2(96, 38)
+text = "Normal"
+
+[node name="FastButton" type="Button" parent="UiLayer/HudRoot/SystemPanel/Margin/VBox/SpeedRow"]
+custom_minimum_size = Vector2(96, 38)
+text = "Fast"
+
+[node name="SlotsTitle" type="Label" parent="UiLayer/HudRoot/SystemPanel/Margin/VBox"]
+layout_mode = 2
+horizontal_alignment = 1
+text = "Slots"
+
+[node name="SlotButtons" type="VBoxContainer" parent="UiLayer/HudRoot/SystemPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Slot1" type="Button" parent="UiLayer/HudRoot/SystemPanel/Margin/VBox/SlotButtons"]
+custom_minimum_size = Vector2(0, 42)
+text = "Slot 1"
+
+[node name="Slot2" type="Button" parent="UiLayer/HudRoot/SystemPanel/Margin/VBox/SlotButtons"]
+custom_minimum_size = Vector2(0, 42)
+text = "Slot 2"
+
+[node name="Slot3" type="Button" parent="UiLayer/HudRoot/SystemPanel/Margin/VBox/SlotButtons"]
+custom_minimum_size = Vector2(0, 42)
+text = "Slot 3"
+
+[node name="Slot4" type="Button" parent="UiLayer/HudRoot/SystemPanel/Margin/VBox/SlotButtons"]
+custom_minimum_size = Vector2(0, 42)
+text = "Slot 4"
+
+[node name="Slot5" type="Button" parent="UiLayer/HudRoot/SystemPanel/Margin/VBox/SlotButtons"]
+custom_minimum_size = Vector2(0, 42)
+text = "Slot 5"
+
+[node name="Slot6" type="Button" parent="UiLayer/HudRoot/SystemPanel/Margin/VBox/SlotButtons"]
+custom_minimum_size = Vector2(0, 42)
+text = "Slot 6"
+
+[node name="MenuHintLabel" type="Label" parent="UiLayer/HudRoot/SystemPanel/Margin/VBox"]
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.690196, 0.772549, 0.905882, 1)
+text = "Use Save / Load for slot mode, then pick a slot."
+
+[node name="Controllers" type="Node" parent="."]
+
+[node name="ScenarioRunner" type="Node" parent="Controllers"]
+script = ExtResource("2_runner")
+
+[node name="PresentationDirector" type="Node" parent="Controllers"]
+script = ExtResource("3_presentation")
+
+[node name="UiController" type="Node" parent="Controllers"]
+script = ExtResource("4_ui")
+
+[node name="SaveManager" type="Node" parent="Controllers"]
+script = ExtResource("5_save")

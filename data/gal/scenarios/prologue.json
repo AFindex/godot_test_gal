@@ -1,0 +1,178 @@
+{
+  "id": "prologue",
+  "title": "First Bell",
+  "start": "intro",
+  "labels": {
+    "intro": [
+      {
+        "type": "bg",
+        "asset": "classroom_day",
+        "transition": "instant",
+        "blocking": true
+      },
+      {
+        "type": "effect",
+        "name": "fade_from_black",
+        "duration": 0.55,
+        "blocking": true
+      },
+      {
+        "type": "sprite",
+        "slot": "center",
+        "asset": "luna_smile",
+        "transition": "fade_up",
+        "blocking": true
+      },
+      {
+        "type": "say",
+        "speaker": "Luna",
+        "speaker_slot": "center",
+        "text": "You made it before the bell. That means the rooftop is still ours for a minute."
+      },
+      {
+        "type": "set",
+        "variable": "asked_about_club",
+        "value": false,
+        "operation": "assign"
+      },
+      {
+        "type": "say",
+        "speaker": "Narrator",
+        "text": "A warm spring light spills across the classroom, and Luna leans close like she already knows your answer."
+      },
+      {
+        "type": "choice",
+        "choices": [
+          {
+            "text": "Ask what she means by \"ours\".",
+            "target": "ask_club"
+          },
+          {
+            "text": "Stay quiet and see what happens.",
+            "target": "stay_quiet"
+          }
+        ]
+      }
+    ],
+    "ask_club": [
+      {
+        "type": "set",
+        "variable": "asked_about_club",
+        "value": true,
+        "operation": "assign"
+      },
+      {
+        "type": "sprite",
+        "slot": "right",
+        "asset": "rowan_neutral",
+        "transition": "slide",
+        "blocking": true
+      },
+      {
+        "type": "say",
+        "speaker": "Rowan",
+        "speaker_slot": "right",
+        "text": "It means Luna already signed us up for the literature club demo. We are apparently the demo."
+      },
+      {
+        "type": "effect",
+        "name": "shake",
+        "duration": 0.32,
+        "blocking": true
+      },
+      {
+        "type": "jump",
+        "target": "after_choice"
+      }
+    ],
+    "stay_quiet": [
+      {
+        "type": "say",
+        "speaker": "Luna",
+        "speaker_slot": "center",
+        "text": "That look means you are letting me take the lead. Brave choice."
+      },
+      {
+        "type": "jump",
+        "target": "after_choice"
+      }
+    ],
+    "after_choice": [
+      {
+        "type": "if",
+        "variable": "asked_about_club",
+        "equals": true,
+        "target": "club_branch",
+        "else_target": "quiet_branch"
+      }
+    ],
+    "club_branch": [
+      {
+        "type": "bg",
+        "asset": "rooftop_sunset",
+        "transition": "fade",
+        "blocking": true
+      },
+      {
+        "type": "say",
+        "speaker": "Luna",
+        "speaker_slot": "center",
+        "text": "Then let me show you the stage properly. A club room is just a box. The sky is a better curtain."
+      },
+      {
+        "type": "effect",
+        "name": "flash",
+        "duration": 0.24,
+        "blocking": true
+      },
+      {
+        "type": "say",
+        "speaker": "Rowan",
+        "speaker_slot": "right",
+        "text": "If this is the rehearsal version, I am terrified of opening night."
+      },
+      {
+        "type": "jump",
+        "target": "ending"
+      }
+    ],
+    "quiet_branch": [
+      {
+        "type": "bg",
+        "asset": "evening_room",
+        "transition": "fade",
+        "blocking": true
+      },
+      {
+        "type": "sprite",
+        "slot": "center",
+        "asset": "luna_surprised",
+        "transition": "swap",
+        "blocking": true
+      },
+      {
+        "type": "say",
+        "speaker": "Luna",
+        "speaker_slot": "center",
+        "text": "Quiet, hm? Then listen carefully. The moments between words are where a story decides what it wants to become."
+      },
+      {
+        "type": "effect",
+        "name": "shake",
+        "duration": 0.28,
+        "blocking": true
+      },
+      {
+        "type": "jump",
+        "target": "ending"
+      }
+    ],
+    "ending": [
+      {
+        "type": "say",
+        "speaker": "Narrator",
+        "text": "The starter framework ends here, but the scene tree, runtime, save slots, backlog, and effect hooks are ready for the next chapter."
+      }
+    ]
+  }
+}
